@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+        }
+        .searchBox{
+            margin-top: 25px;
+            margin-bottom: 25px;
+            padding-right: 75px;
+            height: 45px;
+            border-radius: 7px;
+            background: gray;
+            border: none;
+        }
+        .searchBox::placeholder{
+            text-align: center;
+            font-size: 15px;
+            color: white
+            ;
+        }
+        .searchBox:hover{
+            background: darkgray;
+            border: 2px solid dodgerblue;
+        }
+
+        .searchBtn{
+            margin: 20px;
+            padding: 10px;
+            width: auto;
+            height: auto;
+            border-radius: 7px;
+            color: white;
+            background: gray;
+            border: none;
+            cursor: pointer;
+        }
+        .searchBtn:active{
+            background: green;
+            border: none;
+        }
+        .searchBtn:hover{
+            border: 2px solid black;
+        }
+        
+
+        .api{
+            margin: 25px;
+            padding: 25px;
+        }
+    </style>
+</head>
+<body>
+    <div class="api">
+    <header>
+        <nav>
+            <h1>Recipe App</h1>
+            <form>
+                <input class="searchBox" type="text" placeholder="Search for recipes...">
+                <button class="searchBtn" type="submit">Search</button>
+            </form>
+        </nav>
+    </header>
+
+    <main>
+        <section>
+            <div class="recipe-container">
+                <h2>Search your favourate recipes</h2>
+            </div>
+            <div class="recipe-details">
+                <button class="recipe-close-btn">Close</button>
+                <div class="recipe-detatils-content"></div>
+            </div>
+        </section>
+    </main>
+    </div>
+
+    <script>
+        let searchBox = document.querySelector(".searchBox");
+        let searchBtn = document.querySelector(".searchBtn");
+        let recipeContainer = document.querySelector(".recipe-container");
+        let recipeCloseBtn = document.querySelector(".recipe-close-btn");
+        let recipeDetailsContent = document.querySelector(".recipe-detatils-content");
+
+        // async function name(params) {
+            
+        // }
+
+        let fetchRecipes = async(query)=>{
+            recipeContainer.innerHTML = "<h2>Fetching Recipes...</h2>";
+            let url = await fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${query}`);
+            let response = await url.json();
+            console.log(response);
+            recipeContainer.innerHTML = " ";
+
+
+            response.meals.forEach((meal)=>{
+                let newDiv = document.createElement("div");
+                newDiv.classList.add("recipe");
+                newDiv.innerHTML = `
+                <h1>Name: ${meal.strMeal}</h1> <br>
+                <img src = "${meal.strMealThumb}">`
+
+                let button = document.createElement("button");
+                button.textContent = "View Recipe";
+
+                newDiv.appendChild(button);
+
+                button.addEventListener('click', ()=>{
+                    openRecipePopup(meal);
+                });
+
+                recipeContainer.appendChild(newDiv);
+            })
+        }
+
+       function openRecipePopup(meal){
+        recipeDetailsContent.innerHTML = `
+        <h1>Hello this comes by clicking button</h1>
+        <h2 class = "recipeName">${meal.strMeal}</h2>
+        <h3>Ingredients:</h3>
+        <ul>${takeIngredients(meal)}</ul>
+        `
+        }
+
+        function takeIngredients(meal){
+            let list = "";
+            for(let i = 0; i<=20; i++){
+                let ingredient =  meal[`strIngredient${i}`];
+                if(!ingredient){
+                    continue;
+                }
+                list += `<li>${ingredient}</li>`
+            }
+            return list;
+        }
+
+        searchBtn.addEventListener("click", (e)=>{
+            e.preventDefault();
+            let searchInput = searchBox.value.trim();
+            fetchRecipes(searchInput);
+            
+        })
+
+        fetchRecipes('cake');
+    </script>
+</body>
+</html>
